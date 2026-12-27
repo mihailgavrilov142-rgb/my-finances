@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="Личный бюджет, накопления, расходы и долги">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Мои финансы</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101113;--panel:#191b1f;--panel2:#202329;--line:#2c3037;--text:#f4f5f6;--muted:#9ba1aa;--green:#b7efcf;--green2:#173d2b;--red:#ff9e9e;--gold:#e8d39b;--radius:20px}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    button,input,select{font:inherit}button{cursor:pointer} .app{max-width:760px;margin:auto;padding:18px 16px 100px}
+    header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:#090a0b;border:1px solid #34363b;display:grid;place-items:center;font-size:26px;font-weight:800;color:#eee;box-shadow:inset 0 0 18px #222}.brand h1{font-size:19px;margin:0}.brand small{color:var(--muted)}
+    .period{color:var(--muted);font-size:13px;text-align:right}.tabs{display:flex;gap:7px;background:#17191c;border:1px solid var(--line);padding:5px;border-radius:15px;margin-bottom:18px}.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px 6px;border-radius:11px}.tabs button.active{background:#30343b;color:white}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}.card.wide{grid-column:1/-1}.label{font-size:13px;color:var(--muted);margin-bottom:8px}.value{font-size:clamp(22px,6vw,31px);font-weight:750;letter-spacing:-.7px}.value.green{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:5px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.btn{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--panel2);color:var(--text);font-weight:650}.btn.primary{background:var(--green);color:#102017;border-color:var(--green)}.btn.danger{color:var(--red)}.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row strong{display:block}.row small{color:var(--muted)}.amount{font-weight:700;white-space:nowrap}.empty{padding:22px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:16px}
+    .progress{height:8px;background:#30343a;border-radius:20px;overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}
+    .view{display:none}.view.active{display:block}.form-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}.form-card h3{margin:0 0 14px;font-size:16px}.field{display:block;margin:11px 0}.field span{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#111316;color:var(--text);outline:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.inline{display:flex;gap:8px;align-items:center}.inline>*{flex:1}.tiny{font-size:12px;color:var(--muted)}.listbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px}.listbox .row{padding:13px 0}.iconbtn{border:0;background:transparent;color:var(--muted);font-size:18px;padding:6px}.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:3px 8px;color:var(--muted)}
+    .modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.show{display:flex}.sheet{width:min(100%,560px);max-height:90vh;overflow:auto;background:#1a1c20;border:1px solid #383c43;border-radius:24px;padding:20px}.sheet-head{display:flex;justify-content:space-between;align-items:center}.sheet-head h2{font-size:18px;margin:0}.close{background:none;border:0;color:var(--muted);font-size:24px}.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#e8f7ed;color:#102017;padding:11px 16px;border-radius:12px;font-weight:650;display:none;z-index:9;max-width:90%;text-align:center}
+    nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#141619ed;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:4}nav.bottom .navinner{width:min(760px,100%);display:flex;justify-content:space-around}nav button{background:none;border:0;color:var(--muted);padding:7px 12px;font-size:12px}nav button b{display:block;font-size:19px;font-weight:500}nav button.active{color:var(--green)}
+    @media(min-width:650px){.app{padding-top:28px}.grid{gap:14px}.card{padding:21px}.modal{align-items:center}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand"><div class="logo">₽</div><div><h1>Мои финансы</h1><small>личный бюджет</small></div></div><div class="period" id="periodLabel">Бюджетный месяц<br>—</div></header>
+  <div class="tabs"><button class="active" data-tab="home">Главная</button><button data-tab="history">История</button><button data-tab="budget">Бюджет</button><button data-tab="debts">Долги</button></div>
+
+  <section id="home" class="view active">
+    <div class="grid">
+      <div class="card"><div class="label">Всего накоплено</div><div class="value green" id="savingsTotal">0 ₽</div><div class="sub">накопления переносятся между месяцами</div></div>
+      <div class="card"><div class="label">Потрачено сегодня</div><div class="value" id="spentToday">0 ₽</div><div class="sub" id="spentSub">за текущий день</div></div>
+      <div class="card wide"><div class="label">Можно потратить сегодня</div><div class="value green" id="canSpend">0 ₽</div><div class="sub" id="canSpendSub">Основной бюджет + дополнительные средства</div><div class="progress"><span id="dayProgress" style="width:0%"></span></div></div>
+      <div class="card"><div class="label">Основной бюджет</div><div class="value" id="mainLeft">0 ₽</div><div class="sub">остаток на сегодня</div></div>
+      <div class="card"><div class="label">Дополнительные средства</div><div class="value" id="extraLeft">0 ₽</div><div class="sub">разовые поступления</div></div>
+    </div>
+    <div class="actions"><button class="btn primary" onclick="openModal('expense')">＋ Расход</button><button class="btn" onclick="openModal('income')">＋ Поступление</button></div>
+    <div class="section-head"><h2>Последние операции</h2><button class="iconbtn" onclick="switchTab('history')">Все →</button></div><div id="recentOps" class="listbox"></div>
+  </section>
+
+  <section id="history" class="view">
+    <div class="section-head"><h2>История операций</h2><span class="pill" id="opCount">0 операций</span></div><div id="historyList" class="listbox"></div>
+  </section>
+
+  <section id="budget" class="view">
+    <div class="form-card"><h3>Настройка бюджетного месяца</h3>
+      <div class="two"><label class="field"><span>Доход за месяц, ₽</span><input id="monthlyIncome" type="number" min="0" step="0.01" placeholder="Например, 30000"></label><label class="field"><span>День начала месяца</span><input id="startDay" type="number" min="1" max="31" value="1"></label></div>
+      <label class="field"><span>Сколько откладывать из дохода</span><div class="inline"><select id="monthlySaveMode"><option value="percent">Процент</option><option value="fixed">Фиксированная сумма</option></select><input id="monthlySaveValue" type="number" min="0" step="0.01" value="10"></div></label>
+      <p class="tiny">Период начинается выбранного числа и заканчивается накануне этого числа следующего месяца. При смене периода накопления сохраняются.</p>
+      <button class="btn primary" style="width:100%" onclick="saveBudget()">Сохранить настройки месяца</button>
+    </div>
+    <div class="form-card"><h3>Категории месячного бюджета</h3>
+      <div class="two"><label class="field"><span>Название</span><input id="catName" placeholder="Например, Интернет"></label><label class="field"><span>Тип суммы</span><select id="catMode"><option value="fixed">Фиксированная сумма</option><option value="percent">Процент от дохода</option></select></label></div>
+      <label class="field"><span>Сумма или процент</span><input id="catValue" type="number" min="0" step="0.01" placeholder="0"></label>
+      <button class="btn" style="width:100%" onclick="addCategory()">Добавить категорию</button>
+      <div class="section-head"><h2>Текущие категории</h2></div><div id="categoriesList"></div>
+      <div class="row"><div><strong>Доступно на ежедневный бюджет</strong><small>после накоплений и категорий</small></div><div class="amount" id="monthlyRemainder">0 ₽</div></div>
+      <div class="row"><div><strong>Расчётный дневной бюджет</strong><small>остаток / дни периода</small></div><div class="amount" id="dailyBudget">0 ₽</div></div>
+    </div>
+  </section>
+
+  <section id="debts" class="view">
+    <div class="form-card"><h3>Добавить долг</h3>
+      <label class="field"><span>Имя человека</span><input id="debtName" placeholder="Имя"></label>
+      <div class="two"><label class="field"><span>Сумма, ₽</span><input id="debtAmount" type="number" min="0" step="0.01" placeholder="0"></label><label class="field"><span>Подпись</span><input id="debtNote" placeholder="За что долг"></label></div>
+      <button class="btn primary" style="width:100%" onclick="addDebt()">Добавить долг</button>
+    </div>
+    <div class="section-head"><h2>Список долгов</h2><span class="pill" id="debtTotal">0 ₽</span></div><div id="debtsList" class="listbox"></div>
+  </section>
+</div>
+
+<nav class="bottom"><div class="navinner"><button class="active" data-tab="home"><b>⌂</b>Главная</button><button data-tab="history"><b>↺</b>История</button><button data-tab="budget"><b>▤</b>Бюджет</button><button data-tab="debts"><b>♧</b>Долги</button></div></nav>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheet-head"><h2 id="modalTitle">Новая операция</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='my-finances-pwa-v1';
+const localDate=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const today=()=>localDate(new Date());
+const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const defaults=()=>({income:0,startDay:1,saveMode:'percent',saveValue:10,savings:0,categories:[],extra:0,ops:[],debts:[],periodKey:'',periodStart:'',periodEnd:'',savingsAppliedPeriod:'',dailyCarry:0,dayKey:today(),spentToday:0,mainSpentToday:0});
+let state;
+try{state={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){state=defaults()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function dateAt(y,m,d){return new Date(y,m,d)}
+function periodFor(date=new Date()){
+  const y=date.getFullYear(),m=date.getMonth(),d=date.getDate(),sd=Math.max(1,Math.min(31,Number(state.startDay)||1));
+  let sy=y,sm=m;if(d<sd){sm--;if(sm<0){sm=11;sy--}}
+  const start=dateAt(sy,sm,Math.min(sd,new Date(sy,sm+1,0).getDate()));
+  let ey=sy,em=sm+1;if(em>11){em=0;ey++}
+  const end=dateAt(ey,em,Math.min(sd,new Date(ey,em+1,0).getDate()));end.setDate(end.getDate()-1);
+  const next=dateAt(ey,em,Math.min(sd,new Date(ey,em+1,0).getDate()));
+  return {start,end,next,key:localDate(start)};
+}
+function daysInPeriod(p){return Math.max(1,Math.round((p.next-p.start)/86400000))}
+function ensurePeriod(){
+ const p=periodFor();const key=p.key;
+ if(state.periodKey!==key){
+   state.periodKey=key;state.periodStart=localDate(p.start);state.periodEnd=localDate(p.end);
+   state.extra=Number(state.extra)||0;state.dailyCarry=0;state.dayKey=today();state.spentToday=0;state.mainSpentToday=0;
+ }
+ if(state.savingsAppliedPeriod!==key){
+   state.savings=Math.max(0,Number(state.savings)||0)+Math.max(0,calcMonthlySave());
+   state.savingsAppliedPeriod=key;
+ }
+ if(state.dayKey!==today()){
+   const from=new Date(state.dayKey+'T12:00:00'),to=new Date(today()+'T12:00:00');
+   const gap=Math.max(1,Math.round((to-from)/86400000));
+   let carry=Math.max(0,dailyBase()+state.dailyCarry-state.mainSpentToday);
+   for(let i=1;i<gap;i++) carry+=dailyBase();
+   state.dailyCarry=carry;state.dayKey=today();state.spentToday=0;state.mainSpentToday=0;
+ }
+}
+function calcMonthlySave(){return state.saveMode==='percent'?state.income*state.saveValue/100:state.saveValue}
+function categoryTotal(){return state.categories.reduce((s,c)=>s+(c.mode==='percent'?state.income*c.value/100:c.value),0)}
+function monthlyRemainder(){return Math.max(0,state.income-calcMonthlySave()-categoryTotal())}
+function dailyBase(){const p=periodFor();return monthlyRemainder()/daysInPeriod(p)}
+function mainAvailable(){return Math.max(0,dailyBase()+state.dailyCarry-state.mainSpentToday)}
+function expenseAvailable(){return mainAvailable()+state.extra}
+function fmtDate(s){try{return new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return s}}
+function addOp(o){state.ops.unshift({id:uid(),date:today(),...o});}
+function render(){
+ ensurePeriod();localStorage.setItem(KEY,JSON.stringify(state));
+ const p=periodFor();document.getElementById('periodLabel').innerHTML='Бюджетный месяц<br>'+fmtDate(localDate(p.start))+' — '+fmtDate(localDate(p.end));
+ document.getElementById('savingsTotal').textContent=money(state.savings);
+ document.getElementById('spentToday').textContent=money(state.spentToday);
+ document.getElementById('canSpend').textContent=money(expenseAvailable());
+ document.getElementById('mainLeft').textContent=money(mainAvailable());
+ document.getElementById('extraLeft').textContent=money(state.extra);
+ document.getElementById('canSpendSub').textContent='Основной остаток '+money(mainAvailable())+' + дополнительные '+money(state.extra);
+ const spentBase=dailyBase()+state.dailyCarry;document.getElementById('dayProgress').style.width=Math.min(100,spentBase?state.mainSpentToday/spentBase*100:0)+'%';
+ document.getElementById('spentSub').textContent='сегодня, '+(state.ops.filter(o=>o.date===today()&&o.type==='expense').length)+' расход(ов)';
+ document.getElementById('monthlyIncome').value=state.income||'';document.getElementById('startDay').value=state.startDay;document.getElementById('monthlySaveMode').value=state.saveMode;document.getElementById('monthlySaveValue').value=state.saveValue;
+ document.getElementById('monthlyRemainder').textContent=money(monthlyRemainder());document.getElementById('dailyBudget').textContent=money(dailyBase());
+ document.getElementById('categoriesList').innerHTML=state.categories.length?state.categories.map(c=>`<div class="row"><div><strong>${esc(c.name)}</strong><small>${c.mode==='percent'?c.value+'% от дохода':'фиксированная сумма'}</small></div><div class="inline"><span class="amount">${money(c.mode==='percent'?state.income*c.value/100:c.value)}</span><button class="iconbtn" onclick="removeCategory('${c.id}')">×</button></div></div>`).join(''):'<div class="empty">Категорий пока нет</div>';
+ const ops=state.ops.slice(0,5);document.getElementById('recentOps').innerHTML=ops.length?ops.map(opHtml).join(''):'<div class="empty">Операций пока нет</div>';
+ document.getElementById('historyList').innerHTML=state.ops.length?state.ops.map(opHtml).join(''):'<div class="empty">История пока пуста</div>';document.getElementById('opCount').textContent=state.ops.length+' операций';
+ document.getElementById('debtsList').innerHTML=state.debts.length?state.debts.map(d=>`<div class="row"><div><strong>${esc(d.name)}</strong><small>${esc(d.note||'Без подписи')}</small></div><div class="inline"><span class="amount">${money(d.amount)}</span><button class="iconbtn" onclick="removeDebt('${d.id}')">×</button></div></div>`).join(''):'<div class="empty">Долгов пока нет</div>';
+ document.getElementById('debtTotal').textContent=money(state.debts.reduce((s,d)=>s+d.amount,0));
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function opHtml(o){const positive=o.type==='income';return `<div class="row"><div><strong>${esc(o.name|| (positive?'Поступление':'Расход'))}</strong><small>${fmtDate(o.date)} · ${positive?'Поступление':'Расход'}${o.detail?' · '+esc(o.detail):''}</small></div><span class="amount" style="color:${positive?'var(--green)':'var(--red)'}">${positive?'+':'−'}${money(o.amount)}</span></div>`}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2300)}
+function switchTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function openModal(type){
+ const body=document.getElementById('modalBody');document.getElementById('modalTitle').textContent=type==='expense'?'Добавить расход':'Добавить поступление';
+ if(type==='expense')body.innerHTML=`<label class="field"><span>Сумма, ₽</span><input id="opAmount" type="number" min="0.01" step="0.01" placeholder="0"></label><label class="field"><span>На что потратил</span><input id="opName" placeholder="Например, продукты"></label><label class="field"><span>Категория (необязательно)</span><select id="opCategory"><option>Без категории</option>${state.categories.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label><p class="tiny">Сначала расходуются дополнительные средства, затем основной дневной бюджет. Доступно: ${money(expenseAvailable())}.</p><button class="btn primary" style="width:100%" onclick="submitExpense()">Сохранить расход</button>`;
+ else body.innerHTML=`<label class="field"><span>Название поступления</span><input id="incName" placeholder="Например, подработка"></label><label class="field"><span>Сумма, ₽</span><input id="incAmount" type="number" min="0.01" step="0.01" placeholder="0"></label><label class="field"><span>Отложить в накопления</span><div class="inline"><select id="incMode"><option value="percent">Процент</option><option value="fixed">Фиксированная сумма</option></select><input id="incSave" type="number" min="0" step="0.01" value="0"></div></label><p class="tiny">Остаток поступления станет дополнительными средствами.</p><button class="btn primary" style="width:100%" onclick="submitIncome()">Сохранить поступление</button>`;
+ document.getElementById('modal').classList.add('show');
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function submitExpense(){const amount=Number(document.getElementById('opAmount').value),name=document.getElementById('opName').value.trim()||'Расход',cat=document.getElementById('opCategory').value;if(!(amount>0))return toast('Введи сумму больше нуля');if(amount>expenseAvailable()+0.001)return toast('Недостаточно доступных средств');const fromExtra=Math.min(state.extra,amount);state.extra-=fromExtra;const fromMain=amount-fromExtra;state.mainSpentToday+=fromMain;state.spentToday+=amount;addOp({type:'expense',amount,name,detail:cat==='Без категории'?'':cat});closeModal();save();toast('Расход записан')}
+function submitIncome(){const amount=Number(document.getElementById('incAmount').value),name=document.getElementById('incName').value.trim()||'Разовое поступление',mode=document.getElementById('incMode').value,val=Number(document.getElementById('incSave').value)||0;if(!(amount>0))return toast('Введи сумму больше нуля');const saving=mode==='percent'?amount*val/100:val;if(saving>amount||saving<0)return toast('Накопления не могут превышать поступление');state.savings+=saving;state.extra+=amount-saving;addOp({type:'income',amount,name,detail:'В накопления: '+money(saving)});closeModal();save();toast('Поступление добавлено')}
+function saveBudget(){const income=Number(document.getElementById('monthlyIncome').value),day=Number(document.getElementById('startDay').value),mode=document.getElementById('monthlySaveMode').value,val=Number(document.getElementById('monthlySaveValue').value);if(income<0||!Number.isFinite(income))return toast('Проверь доход');if(!(day>=1&&day<=31))return toast('День начала должен быть от 1 до 31');if(val<0||(mode==='percent'&&val>100))return toast('Проверь сумму накоплений');state.income=income;state.startDay=day;state.saveMode=mode;state.saveValue=val;ensurePeriod();save();toast('Настройки бюджета сохранены')}
+function addCategory(){const name=document.getElementById('catName').value.trim(),mode=document.getElementById('catMode').value,value=Number(document.getElementById('catValue').value);if(!name||!(value>0))return toast('Укажи название и сумму');if(mode==='percent'&&value>100)return toast('Процент не может быть больше 100');state.categories.push({id:uid(),name,mode,value});document.getElementById('catName').value='';document.getElementById('catValue').value='';save();toast('Категория добавлена')}
+function removeCategory(id){state.categories=state.categories.filter(c=>c.id!==id);save()}
+function addDebt(){const name=document.getElementById('debtName').value.trim(),amount=Number(document.getElementById('debtAmount').value),note=document.getElementById('debtNote').value.trim();if(!name||!(amount>0))return toast('Укажи имя и сумму');state.debts.push({id:uid(),name,amount,note});document.getElementById('debtName').value='';document.getElementById('debtAmount').value='';document.getElementById('debtNote').value='';save();toast('Долг добавлен')}
+function removeDebt(id){if(confirm('Удалить эту запись о долге?')){state.debts=state.debts.filter(d=>d.id!==id);save()}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ensurePeriod();render();
+</script>
+</body>
+</html>
